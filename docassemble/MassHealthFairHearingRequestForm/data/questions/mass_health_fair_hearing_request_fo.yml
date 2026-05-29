@@ -57,6 +57,8 @@ metadata:
     https://www.mass.gov/how-to/how-to-appeal-a-masshealth-decision
   help_page_title: >-
     How to appeal a MassHealth decision
+  landing_page_url: >-
+    https://courtformsonline.org
   allowed_courts: []
   typical_role: "plaintiff"
   al_weaver_version: "1.11.0"
@@ -81,8 +83,9 @@ code: |
 code: |
   github_repo_name = "docassemble-MassHealthFairHearingRequestFo"
 ---
-code: |
-  interview_short_title = "Request a Fair Hearing to Appeal a MassHealth Decision"
+template: interview_short_title
+content: |
+  MassHealth Appeal
 ---
 code: |
   al_form_type = "other_form"
@@ -131,7 +134,7 @@ code: |
   user_member_id
   users[0].birthdate
   nav.set_section("about_the_appeal")
-  appeal_reason_income
+  appeal_reasons_selected
   is_eligibility_appeal
   if is_eligibility_appeal:
     appeal_request_phr
@@ -152,12 +155,9 @@ code: |
       exhibit_attachment.exhibits.gather()
   set_progress(36)
   if is_eligibility_appeal == False:
-    appeal_keep_benefits_request
+    appeal_benefits_choice
   nav.set_section("hearing_details")
   hearing_type
-  hearing_in_person
-  hearing_by_phone
-  hearing_by_video
   set_progress(48)
   user_needs_interpreter
   if user_needs_interpreter:
@@ -202,34 +202,38 @@ code: |
 id: Mass_Health_Fair_Hearing_Request_Form
 continue button field: mass_health_fair_hearing_request_fo_intro
 question: |
-  MassHealth Fair Hearing Request
+  Ask for a MassHealth fair hearing
 subquestion: |
-  This interview will guide you through completing a request for a MassHealth Fair Hearing.
+  This interview helps you ask for a MassHealth fair hearing.
 
-  **Before you begin, you should have:**
+  **Have these ready**
 
-  1. The MassHealth Member ID number (if you or the person you are filing for has one).
+  1. The MassHealth Member ID number, if you have it.
   
-  2. The notice from MassHealth about the decision you are appealing.
+  2. The notice about the decision you are appealing.
   
-  3. Any documents that support your appeal (if readily available).
+  3. Any papers that support the appeal, if you have them now.
 
   <div class="alert alert-info" role="alert">
-  <strong>Tip:</strong> You do not need to have every document you wish to submit before starting. You can submit documents to the hearing office after you file this form by emailing them to: <br><br> <strong> <u>BOH-FairHearingsubmissions@MassMail.State.MA.US.</u> </strong> </div>
+  <strong>Tip:</strong> You do not need every document before you start.
+  You can send more documents later by email:
+  <br><br>
+  <strong><u>BOH-FairHearingsubmissions@MassMail.State.MA.US</u></strong>
+  </div>
 
-  **After you finish, you will need to:**
+  **After you finish**
 
-  1. Save or print a copy of your completed form for your records.
+  1. Save or print a copy of your form.
   
   2. Attach a copy of the MassHealth notice you are appealing.
   
-  3. Submit your request as soon as possible to the Office of Medicaid, Board of Hearings. You must submit it within 60 days of receiving the notice.
+  3. Send your hearing request to the Office of Medicaid, Board of Hearings within 60 days after you get the notice.
 
-  Most people take about 10 minutes to complete this interview.
+  Most people take about 10 minutes to finish this interview.
 ---
 id: who_is_answering
 question: |
-  Are you filling this form out for yourself, or for someone else?
+  Who are you filling this form out for?
 fields:
   - I am filling this out for: al_person_answering
     datatype: radio
@@ -251,8 +255,8 @@ id: filler_Mass Health Number
 question: |
   If you have one, what is your MassHealth Member ID number?
 subquestion: |
-  You can find your Member ID on your MassHealth card or on letters from MassHealth.
-  If you cannot find it, you can call MassHealth for help at  (800) 841-2900 or check the online MassHealth account (MAP) [Login to MassHealth account (MAP)](https://login.mahix.org/oneapp/index.html#/login).
+  You can see your Member ID on your MassHealth card or on letters from MassHealth.
+  If you do not have it, call MassHealth at (800) 841-2900 or check the online account (MAP): [Login to MassHealth account (MAP)](https://login.mahix.org/oneapp/index.html#/login).
 fields:
   - "Member ID Number": filler_member_id
     maxlength: 12
@@ -267,9 +271,9 @@ question: |
   % endif
 subquestion: |
   % if al_person_answering == "user":
-  Enter your full legal name as it appears on MassHealth records.
+  Enter your full legal name as it is written on MassHealth records.
   % else:
-  Enter their full legal name as it appears on MassHealth records.
+  Enter their full legal name as it is written on MassHealth records.
   % endif
 fields:
   - First name: users[0].name.first
@@ -278,21 +282,11 @@ fields:
   - Last name: users[0].name.last
 
 ---
-code: |
-  person_name = str(users[0])
-  person_possessive = f"{person_name}'s"
-  if al_person_answering == "user":
-    person_name_or_you = "you"
-    person_possessive_or_your = "your"
-  else:
-    person_name_or_you = person_name
-    person_possessive_or_your = person_possessive
----
 id: filler is user guardian
 question: |
-  Are you the parent or legal guardian of the person you are filling this form out for?
+  Are you the parent or legal guardian?
 fields:
-  - no label: user_guardian
+  - Are you the parent or legal guardian?: user_guardian
     datatype: yesnoradio
 
 ---
@@ -300,23 +294,23 @@ id: legal decision making documents
 if: |
   al_person_answering != "user"
 question: |
-   Are you legally able to make decisions for ${ users[0] }? 
+   Do you have legal power to act for ${ users[0] }?
 subquestion: |
-  If you are the legal guardian of ${ users[0] } or have power of attorney, please upload the legal document that allows you to submit this appeal on ${ users[0] }'s behalf.
+  If you are ${ users[0] }'s guardian or have power of attorney, upload that paper on the next screen.
 fields:
-  - "": has_legal_authority
+  - Are you legally able to make decisions for this person?: has_legal_authority
     datatype: yesnoradio
 ---
 id: legal authority upload
 if: |
   al_person_answering != "user"
 question: |
-  Upload proof of legal authority
+  Upload proof that you can act for ${ users[0] }
 continue button field: legal_authority_upload
 fields:
   - note: |
       <div class="alert alert-secondary" role="alert">
-      <strong>Tip:</strong> You may upload any documentation demonstrating your legal authority to act on ${ users[0] }'s behalf, such as a power of attorney, court appointment, guardianship order, or letters of authority.
+      <strong>Tip:</strong> You can upload papers that show you can act for ${ users[0] }, like a power of attorney, a court appointment, a guardianship order, or similar papers.
        </div> 
   - Document title: exhibit_attachment.exhibits[0].title
     default: Proof of Legal Guardianship or Power of Attorney
@@ -330,7 +324,11 @@ fields:
 ---
 id: user address
 question: |
-  What is ${ person_possessive_or_your } address?
+  % if al_person_answering == "user":
+  What is your address?
+  % else:
+  What is ${ users[0] }'s address?
+  % endif
 fields:
   - Street address: users[0].address.address
   - Apartment, suite, or unit (optional): users[0].address.unit
@@ -353,14 +351,14 @@ fields:
 ---
 id: What is users MassHealth Member ID number
 question: |
-  %if al_person_answering== "user":
-  If you have a MassHealth Member ID number please enter it below
-  %else:
-  If ${ users[0] } has a MassHealth Member ID number please enter it below
-  %endif
+  MassHealth Member ID number
 subquestion: |
-  You can find ${ person_possessive_or_your } Member ID on their MassHealth card or on letters addressed to them from MassHealth.
-  If you cannot find it, you can call MassHealth for help at  (800) 841-2900 or check their online MassHealth account (MAP) [Login to MassHealth account (MAP)](https://login.mahix.org/oneapp/index.html#/login).
+  You can see the Member ID on a MassHealth card or in letters from MassHealth.
+
+  If you do not have it:
+
+  1. Call MassHealth at (800) 841-2900, or
+  2. Check the online account (MAP): [Login to MassHealth account (MAP)](https://login.mahix.org/oneapp/index.html#/login).
 fields:
   - "Member ID Number": user_member_id
     maxlength: 12
@@ -368,7 +366,11 @@ fields:
 ---
 id: user birthdate
 question: |
-  What is ${ person_possessive_or_your } date of birth?
+  % if al_person_answering == "user":
+  What is your date of birth?
+  % else:
+  What is ${ users[0] }'s date of birth?
+  % endif
 fields:
   - Date of birth: users[0].birthdate
     datatype: date
@@ -381,32 +383,29 @@ question: |
   Why is ${ users[0] } appealing?
   % endif
 subquestion: |
-  Check any reasons that apply
+  Check every reason that applies.
 fields:
-  - "income": appeal_reason_income
-    datatype: yesno
-  - "immigration": appeal_reason_immigration
-    datatype: yesno
-  - "family size": appeal_reason_family_size
-    datatype: yesno
-  - "access to other insurance": appeal_reason_other_insurance
-    datatype: yesno
-  - "residency": appeal_reason_residency
-    datatype: yesno
-  - "incarceration status": appeal_reason_incarceration
-    datatype: yesno
-  - "other": appeal_reason_other
-    datatype: yesno
+  - "Reasons for the appeal (required)": appeal_reasons_selected
+    datatype: checkboxes
+    minlength: 1
+    choices:
+      - Income: income
+      - Immigration: immigration
+      - Family size: family_size
+      - Access to other insurance: other_insurance
+      - Residency: residency
+      - Incarceration status: incarceration
+      - Other: other
 
-  - "Please choose other reason": appeal_reason_other_type
+  - "Choose the other reason (required)": appeal_reason_other_type
     datatype: radio
     choices:
       - Medical necessity: medical_necessity
       - Something else: something_else
-    show if: appeal_reason_other
+    show if: appeal_reasons_selected['other']
     required: True
 
-  - "Please describe": appeal_reason_other_text
+  - "Describe the other reason (required)": appeal_reason_other_text
     datatype: area
     rows: 1
     show if:
@@ -416,20 +415,32 @@ fields:
 ---
 id: eligibility appeal gate
 question: |
-  Is this appeal about ${ person_possessive_or_your } MassHealth eligibility?
+  % if al_person_answering == "user":
+  Is this appeal about your MassHealth eligibility?
+  % else:
+  Is this appeal about ${ users[0] }'s MassHealth eligibility?
+  % endif
 fields:
-  - no label: is_eligibility_appeal
+  - Is this about MassHealth eligibility?: is_eligibility_appeal
     datatype: yesnoradio
 ---
 id: prehearing resolution option
 question: |
   Prehearing Resolution (PHR)
 subquestion: |
-  PHR is an option for eligibility appeals only. It lets ${ person_name_or_you } try to fix the issue before a formal hearing.
+  PHR is only for eligibility appeals.
+  % if al_person_answering == "user":
+  It gives you a chance to fix the problem before a formal hearing.
 
-  If you choose PHR, MassHealth will contact ${ person_name_or_you }. In some cases, the Board of Hearings may schedule the hearing before MassHealth contacts ${ person_name_or_you }.
+  If you choose PHR, MassHealth will contact you.
+  % else:
+  It gives ${ users[0] } a chance to fix the problem before a formal hearing.
 
-  Some examples of eligibility issues that can be resolved through PHR are inaccurate contact information, missing documents, renewal problems, or income verification information.
+  If you choose PHR, MassHealth will contact ${ users[0] }.
+  % endif
+  The Board of Hearings may still schedule a hearing before that happens.
+
+  PHR can help with problems like wrong contact information, missing papers, renewal problems, or income questions.
 fields:
   - "I choose Prehearing Resolution (PHR).": appeal_request_phr
     datatype: yesno
@@ -437,30 +448,25 @@ fields:
 ---
 id: appeal explanation and upload
 question: |
-  % if al_person_answering == "user":
-  Why are you appealing this MassHealth decision?
-  % else:
-  Why is ${ users[0] } appealing this MassHealth decision?
-  % endif 
-   
+  Why are you asking for a hearing?
 fields:
-  - "Please explain in a few sentences" : appeal_reason_explanation
+  - "Explain in a few sentences" : appeal_reason_explanation
     datatype: area
 
 help: |  
       % if is_eligibility_appeal:
       **Example (eligibility appeal):**  
-      “I am eligible for MassHealth. I sent the documents to MassHealth to prove this. I sent [document name] on [date] and [tell MassHealth the ways you tried to get them this information (i.e. signed releases, the people I spoke with over the phone told me what to send and I sent it by mail, delivered in person, email, fax, etc.)] Please review my eligibility and the information I provided.”
+      “I qualify for MassHealth. I sent [document name] on [date]. I sent it by [mail, fax, email, or in person]. Please look at my eligibility again.”
       
       <div class="alert alert-secondary" role="alert">
-      <strong>Tip:</strong> If MassHealth says you are not eligible because they are missing proof of something (for example: income, incarceration status, or immigration status), and you have that document, you can upload it on the next screen.
+      <strong>Tip:</strong> If MassHealth says they need proof of income, incarceration status, immigration status, or something similar, you can upload that paper on the next screen.
       </div> 
       % else:
       **Example (medical necessity appeal):**  
-      “MassHealth denied [service/equipment/treatment], but I need it for my  health. My [doctor/therapist/social worker] says it is medically necessary. Their name is [name], they work at [clinic/hospital], and their phone number is [phone]. This service helps me because [1–2 sentences about symptoms/limits and what the service will do].”
+      “MassHealth denied [service/equipment/treatment], but I need it for my health. My [doctor/therapist/social worker] says I need it. This service would help because [1-2 short sentences].”
       
-       <div class="alert alert-secondary" role="alert">
-      <strong>Tip:</strong> If MassHealth says you are no longer covered because they are missing proof of something (for example: a letter from your provider, income, incarceration status, or immigration status), and you have that document, you can upload it on the next screen.
+      <div class="alert alert-secondary" role="alert">
+      <strong>Tip:</strong> If MassHealth says they need a provider letter, proof of income, proof of incarceration status, proof of immigration status, or something similar, you can upload that paper on the next screen.
       </div> 
       % endif
 ---
@@ -469,12 +475,12 @@ id: another exhibit
 if: |
   al_person_answering == "filler"
 question: |
-  Do you have any documents to upload in support of ${ person_possessive } appeal?
+  Do you want to upload more documents for ${ possessify(str(users[0])) } appeal?
 subquestion: |
   You have uploaded ${ x.number_gathered() } document(s) so far.
 
   % if defined("has_legal_authority") and has_legal_authority:
-  One of these documents is the proof of legal authority that lets you act for ${ users[0] }.
+  One of these is the paper that shows you can act for ${ users[0] }.
   % endif
 
   You can upload multiple documents.
@@ -491,14 +497,15 @@ buttons:
   - Add another document: True
 help: |  
      % if is_eligibility_appeal:
-      **Tip:** If MassHealth says you are not eligible because they are missing a document (for example, proof of income, incarceration status, or immigration status), you can upload that document here.
-
-      If you upload the missing document and choose **Pre-hearing Resolution**, MassHealth may be able to fix the problem without a hearing.
+      **Tip:** If MassHealth says they are missing a paper, such as proof of income, incarceration status, or immigration status, you can upload it here.
+      Uploading it may help resolve the case without a hearing if you also choose **Pre-hearing Resolution**.
   
       % else:
-      An example of a supporting document is a letter from a medical professional or doctor to support the reason of medical necessity.
+      A supporting document could be a letter from a doctor or other medical professional.
       <div class="alert alert-info" role="alert">
-        <strong>Tip:</strong> If you do not have these documents ready now, you can still complete and file this form. You can send documents to the hearing office later, as long as they are submitted before your hearing. <strong>Email: BOH-FairHearingsubmissions@MassMail.State.MA.US</strong>
+       <strong>Tip:</strong> If you do not have these papers now, you can still finish and file this form.
+       You can send papers to the hearing office later, as long as they arrive before your hearing.
+       <strong>Email: BOH-FairHearingsubmissions@MassMail.State.MA.US</strong>
       </div>
       % endif 
 ---
@@ -517,18 +524,19 @@ fields:
     datatype: yesnoradio
   - note: |
      % if is_eligibility_appeal:
-      **Tip:** If MassHealth says you are not eligible because they are missing a document (for example, proof of income, incarceration status, or immigration status), you can upload that document here.
-
-      If you upload the missing document and choose **Pre-hearing Resolution**, MassHealth may be able to fix the problem without a hearing.
+      **Tip:** If MassHealth says they are missing a paper, such as proof of income, incarceration status, or immigration status, you can upload it here.
+      Uploading it may help resolve the case without a hearing if you also choose **Pre-hearing Resolution**.
   
       % else:
       <div class="alert alert-info" role="alert">
-        <strong>Tip:</strong> If you do not have these documents ready now, you can still complete and file this form. You can send documents to the hearing office later, as long as they are submitted before your hearing. <strong>Email: BOH-FairHearingsubmissions@MassMail.State.MA.US</strong>
+        <strong>Tip:</strong> If you do not have these papers now, you can still finish and file this form.
+        You can send papers to the hearing office later, as long as they arrive before your hearing.
+        <strong>Email: BOH-FairHearingsubmissions@MassMail.State.MA.US</strong>
       </div>
       % endif
   - note: |
       You can upload multiple documents. 
-      An example of a supporting document is a letter from a medical professional or doctor to support the reason of medical necessity. 
+      A supporting document could be a letter from a doctor or other medical professional. 
     show if: x.has_exhibits
   - First document title: x[0].title
     maxlength: 60
@@ -546,29 +554,30 @@ id: any additional exhibits
 if: |
   al_person_answering == "filler" and defined("has_legal_authority") and has_legal_authority
 question: |
-  Do you have any other documents to attach to this form?
+  Do you have any more documents to attach to this form?
 fields:
-  - "Do you have any additional documents you want to upload?": x.has_additional_documents
+  - "Do you have any more documents you want to upload?": x.has_additional_documents
     datatype: yesnoradio
   - note: |
       % if is_eligibility_appeal:
-      **Tip:** If MassHealth says ${ users[0] } is not eligible because they are missing a document (for example, proof of income, incarceration status, or immigration status), you can upload that document here.
-
-      If you upload the missing document and choose **Pre-hearing Resolution**, MassHealth may be able to fix the problem without a hearing.
+      **Tip:** If MassHealth says ${ users[0] } is not allowed because they are missing a paper, such as proof of income, incarceration status, or immigration status, you can upload it here.
+      Uploading it may help resolve the case without a hearing if you also choose **Pre-hearing Resolution**.
 
       % else:
       <div class="alert alert-info" role="alert">
-        <strong>Tip:</strong> If you do not have these documents ready now, you can still complete and file this form. You can send documents to the hearing office later, as long as they are submitted before your hearing. <strong>Email: BOH-FairHearingsubmissions@MassMail.State.MA.US</strong>
+        <strong>Tip:</strong> If you do not have these papers now, you can still finish and file this form.
+        You can send papers to the hearing office later, as long as they arrive before your hearing.
+        <strong>Email: BOH-FairHearingsubmissions@MassMail.State.MA.US</strong>
       </div>
       % endif
   - note: |
-      The proof of legal authority you already uploaded will be included automatically.
-      You can upload multiple additional documents.
+      The paper showing you can act for ${ users[0] } will be included automatically.
+      You can upload multiple more documents.
     show if: x.has_additional_documents
-  - First additional document title: x[1].title
+  - First more-document title: x[1].title
     maxlength: 60
     show if: x.has_additional_documents
-  - Upload the first additional document: x[1].pages
+  - Upload the first more document: x[1].pages
     show if: x.has_additional_documents
     datatype: files
     maximum image size: 1024
@@ -580,39 +589,29 @@ id: benefits during appeal choice
 if: |
   is_eligibility_appeal == False
 question: |
-  % if al_person_answering == "user":
-  While your appeal is being reviewed, what do you want to happen with your benefits?
-  % else:
-  While the appeal is being reviewed, what does ${ users[0] } want to happen with their benefits?
-  % endif
+  Benefits during the appeal
 subquestion: |
-  *Choose one option below*
+  Choose one choice.
   
-  **Important Note:**
+  **Important**
   
   - If you choose **"Keep my benefits the same during my appeal"** and lose the appeal, you may have to pay back the cost of the benefits received during the appeal.
   
-  - If you choose **"Accept the change to my benefits during my appeal"** and win the appeal, MassHealth will return your benefits to the original amount going forward.
+  - If you choose **"Accept the change to my benefits during my appeal"** and win the appeal, MassHealth will return your benefits to the original amount.
 
 fields:
-  - no label: appeal_benefits_choice
+  - What should happen with the benefits during the appeal? (required): appeal_benefits_choice
     datatype: radio
     choices:
       - Keep my benefits the same during my appeal.: keep
       - Accept the change to my benefits during my appeal.: accept
-   
----
-code: |
-  if is_eligibility_appeal == False:
-    appeal_keep_benefits_request = appeal_benefits_choice == "keep"
-    appeal_accept_change = appeal_benefits_choice == "accept"
 ---
 ---
 id: Type of Hearing
 question: |
-  Type of hearing
+  How should the hearing happen?
 subquestion: |
-  I want the hearing to be held in one of the following ways:
+  Choose one way to have the hearing.
 fields:
   - How should the hearing be held?: hearing_type
     datatype: radio
@@ -620,168 +619,88 @@ fields:
       - In person: in_person
       - By phone: phone
       - By video: video
-  - Hearing location preference: inperson_location
+  - Hearing location preference (required): inperson_location
     datatype: dropdown
     choices:
-      - Charlestown
-      - Chelsea
-      - Springfield
-      - Taunton
-      - Tewksbury
-      - Quincy
-      - Worcester
-      - No location preference
+      - Charlestown: Charlestown
+      - Chelsea: Chelsea
+      - Springfield: Springfield
+      - Taunton: Taunton
+      - Tewksbury: Tewksbury
+      - Quincy: Quincy
+      - Worcester: Worcester
+      - No location preference: No location preference
     show if:
       variable: hearing_type
       is: in_person
     required: True
-
-  - note: |
-      <div class="alert alert-secondary" role="alert">
-      You selected in person hearing at <strong>Charlestown</strong>, make sure you are able to travel to <strong>529 Main Street, Charlestown, MA 02129</strong> on the date of your hearing.
-      </div>
-    show if:
-      variable: inperson_location
-      is: Charlestown
-
-  - note: |
-      <div class="alert alert-secondary" role="alert">
-      You selected in person hearing at <strong>Chelsea</strong>, make sure you are able to travel to <strong>45 Spruce Street, Chelsea, MA 02150</strong> on the date of your hearing.
-      </div>
-    show if:
-      variable: inperson_location
-      is: Chelsea
-
-  - note: |
-      <div class="alert alert-secondary" role="alert">
-      You selected in person hearing at <strong>Springfield</strong>, make sure you are able to travel to <strong>243 Cottage Street, Springfield, MA 01104</strong> on the date of your hearing.
-      </div>
-    show if:
-      variable: inperson_location
-      is: Springfield
-
-  - note: |
-      <div class="alert alert-secondary" role="alert">
-      You selected in person hearing at <strong>Taunton</strong>, make sure you are able to travel to <strong>21 Spring Street, Suite 4, Taunton, MA 02780</strong> on the date of your hearing.
-      </div>
-    show if:
-      variable: inperson_location
-      is: Taunton
-
-  - note: |
-      <div class="alert alert-secondary" role="alert">
-      You selected in person hearing at <strong>Tewksbury</strong>, make sure you are able to travel to <strong>367 East Street, Tewksbury, MA 01876</strong> on the date of your hearing.
-      </div>
-    show if:
-      variable: inperson_location
-      is: Tewksbury
-
-  - note: |
-      <div class="alert alert-secondary" role="alert">
-      You selected in person hearing at <strong>Quincy</strong>, make sure you are able to travel to <strong>100 Hancock Street, Floor 6, Quincy, MA 02171</strong> on the date of your hearing.
-      </div>
-    show if:
-      variable: inperson_location
-      is: Quincy
-
-  - note: |
-      <div class="alert alert-secondary" role="alert">
-      You selected in person hearing at <strong>Worcester</strong>, make sure you are able to travel to <strong>50 SW Cutoff, Suite 1A, Worcester, MA 01604</strong> on the date of your hearing.
-      </div>
-    show if:
-      variable: inperson_location
-      is: Worcester
-
-  - note: |
-      <div class="alert alert-secondary" role="alert">
-      You did not select a location preference for your <strong>in person</strong> hearing. The Board of Hearings will choose the hearing location for you.
-      </div>
-    show if:
-      variable: inperson_location
-      is: No location preference
-
-  - What phone number should be used for the hearing?: hearing_phone_number
+    help: |
+      Pick the city that works best for you. If you choose **No location preference**, the Board of Hearings will choose the hearing location.
+  - What phone number should be used for the hearing? (required): hearing_phone_number
     datatype: al_international_phone
     show if:
       variable: hearing_type
       is: phone
     required: True
-  - note: |
-      <div class="alert alert-secondary" role="alert">
-      If you select <strong>by phone</strong>, make sure you have reliable phone service at the time of your hearing.
-      </div>
-    show if:
-      variable: hearing_type
-      is: phone
-      
-  - What email should be used for the video hearing?: hearing_email
+    help: |
+      Make sure this phone can receive the hearing call.
+  - What email should be used for the video hearing? (required): hearing_email
     datatype: email
     maxlength: 40
     show if:
       variable: hearing_type
       is: video
     required: True
-    
-  - note: |
-      <div class="alert alert-secondary" role="alert">
-      If you select <strong>by video</strong>, make sure you have a strong internet connection and are able to access Microsoft Teams for the hearing.
-      </div>
-    show if:
-      variable: hearing_type
-      is: video
+    help: |
+      Make sure you can use email, the internet, and Microsoft Teams for the hearing.
 
----
-code: |
-  hearing_in_person = hearing_type == "in_person"
-  hearing_by_phone = hearing_type == "phone"
-  hearing_by_video = hearing_type == "video"
 ---
 id: interpreter needed
 question: |
   % if al_person_answering == "user":
-  Do you need an interpreter for your hearing?
+  Do you need an interpreter?
   % else:
-  Does ${ users[0] } need an interpreter for their hearing?
+  Does ${ users[0] } need an interpreter?
   % endif
 subquestion:
-  MassHealth will provide the interpreter for the hearing at no cost.
+  MassHealth will give an interpreter at no cost.
 fields:
-  - "": user_needs_interpreter
+  - Is an interpreter needed for the hearing?: user_needs_interpreter
     datatype: yesnoradio
 ---
 id: preferred language
 question: |
-  What is ${ person_possessive_or_your } preferred language?
+  % if al_person_answering == "user":
+  What is your preferred language?
+  % else:
+  What is ${ users[0] }'s preferred language?
+  % endif
 fields:
-  - "": user_preferred_language
+  - Preferred language: user_preferred_language
     maxlength: 40
 
 ---
 id: Accommodations
 question: |
-  % if al_person_answering == "user":
-   Do you need need an assistive device or any accommodations for your hearing?
-  % else:
-  Does ${ users[0] } need an assistive device or any accomodations for their hearing?
-  % endif
+  Hearing help needs
 subquestion: |
-  Check all that apply.
+  Tell us if you need a device or other disability-related help for the hearing.
 fields:
-  - "An assistive device is needed to communicate at the hearing": needs_assistive_device
+  - "I need an assistive device to talk or listen at the hearing": needs_assistive_device
     datatype: yesno
 
-  - "Type of assistive device needed": assistive_device_type
+  - "Type of assistive device needed (required)": assistive_device_type
     datatype: dropdown
     choices:
-      - Wireless FM assisted listening device
-      - Neck loop for T-coil hearing aid
-      - Pocketalker amplifier
-      - CART (real-time captioning)
+      - Wireless FM assisted listening device: Wireless FM assisted listening device
+      - Neck loop for T-coil hearing aid: Neck loop for T-coil hearing aid
+      - Pocketalker amplifier: Pocketalker amplifier
+      - CART (real-time captioning): CART (real-time captioning)
       - Other: other
     show if: needs_assistive_device
     required: True
 
-  - "Describe the assistive device needed": assistive_device_type_other
+  - "Describe the assistive device needed (required)": assistive_device_type_other
     datatype: area
     rows: 1
     show if:
@@ -789,10 +708,10 @@ fields:
       is: other
     required: True
 
-  - "Another accommodation for a disability is needed": needs_other_accommodation
+  - "I need other disability-related help": needs_other_accommodation
     datatype: yesno
 
-  - "Describe the other accommodation needed": other_accommodation_type
+  - "Describe the other help needed (required)": other_accommodation_type
     datatype: area
     rows: 1
     show if: needs_other_accommodation
@@ -801,20 +720,16 @@ fields:
 ---
 id: appeal representative gate
 question: |
-  % if al_person_answering == "user":
-  Do you have an appeal representative?
-  % else:
-  Does ${ users[0] } have an appeal representative?
-  % endif
+  Is anyone helping with the appeal?
 subquestion: |
-  Is a lawyer or other representative helping with the appeal?
+  This could be a lawyer or another representative.
 fields:
   - "Is there an appeal representative?": has_appeal_representative
     datatype: yesnoradio
 
   - note: |
       <div class="alert alert-secondary" role="alert">
-      <strong>Tip:</strong> If a lawyer or representative is working with you, you may want to talk with them about this form before you submit it.
+      <strong>Tip:</strong> If someone is helping with the appeal, you may want to talk with them before you send this form.
       </div> 
 show if: has_appeal_representative
 ---
@@ -822,7 +737,11 @@ id: appeal representative details
 question: |
   Appeal representative information
 subquestion: |
-  Please provide ${ person_possessive_or_your } appeal representative’s contact information.
+  % if al_person_answering == "user":
+  Enter your appeal representative's contact information.
+  % else:
+  Enter ${ users[0] }'s appeal representative's contact information.
+  % endif
 fields:
   - "Full name": representative_name_full
     maxlength: 38
@@ -851,8 +770,8 @@ subquestion: |
   
   ${ al_recipient_bundle.as_pdf(key='preview') }
 
-  Click the image to open it in a new tab. Click the "Edit answers" button
-  to edit your answers.
+  Click the image to open it in a new tab.
+  Use **Edit answers** if you need to make changes.
 
   ${ action_button_html(url_action('review_mass_health_fair_hearing_request_fo'), label='Edit answers', color='info') }
   
@@ -862,7 +781,7 @@ continue button field: mass_health_fair_hearing_request_fo_preview_question
 id: mass health fair hearing request fo review screen
 event: review_mass_health_fair_hearing_request_fo
 question: |
-  Review your answers
+  Look at your answers
 review:
   - Edit: al_person_answering
     button: |
@@ -904,40 +823,30 @@ review:
       **Member ID Number**:
       ${ user_member_id }
 
-  - Edit: appeal_reason_income
+  - Edit: appeal_reasons_selected
     button: |
-      **income**:
-      ${ word(yesno(appeal_reason_income)) }
-
-  - Edit: appeal_reason_immigration
-    button: |
-      **immigration**:
-      ${ word(yesno(appeal_reason_immigration)) }
-
-  - Edit: appeal_reason_family_size
-    button: |
-      **family size**:
-      ${ word(yesno(appeal_reason_family_size)) }
-
-  - Edit: appeal_reason_other_insurance
-    button: |
-      **access to other insurance**:
-      ${ word(yesno(appeal_reason_other_insurance)) }
-
-  - Edit: appeal_reason_residency
-    button: |
-      **residency**:
-      ${ word(yesno(appeal_reason_residency)) }
-
-  - Edit: appeal_reason_incarceration
-    button: |
-      **incarceration status**:
-      ${ word(yesno(appeal_reason_incarceration)) }
-
-  - Edit: appeal_reason_other
-    button: |
-      **other**:
-      ${ word(yesno(appeal_reason_other)) }
+      **Reasons for the appeal**:
+      % if appeal_reasons_selected.get("income"):
+      * Income
+      % endif
+      % if appeal_reasons_selected.get("immigration"):
+      * Immigration
+      % endif
+      % if appeal_reasons_selected.get("family_size"):
+      * Family size
+      % endif
+      % if appeal_reasons_selected.get("other_insurance"):
+      * Access to other insurance
+      % endif
+      % if appeal_reasons_selected.get("residency"):
+      * Residency
+      % endif
+      % if appeal_reasons_selected.get("incarceration"):
+      * Incarceration status
+      % endif
+      % if appeal_reasons_selected.get("other"):
+      * Other
+      % endif
 
   - Edit: is_eligibility_appeal
     button: |
@@ -964,15 +873,16 @@ review:
       **I uploaded documents to support my appeal**:
       ${ word(yesno(exhibit_attachment.exhibits.has_exhibits)) }
 
-  - Edit: appeal_keep_benefits_request
+  - Edit: appeal_benefits_choice
+    if: |
+      is_eligibility_appeal == False
     button: |
-      **Keep my benefits the same during my appeal. If I choose this option and lose my appeal, I may have to pay back the cost of the benefits I received during that time.**:
-      ${ word(yesno(appeal_keep_benefits_request)) }
-
-  - Edit: appeal_accept_change
-    button: |
-      **Accept the change to my benefits during my appeal. If I choose this option and win my appeal, MassHealth will return my benefits to the original amount.**:
-      ${ word(yesno(appeal_accept_change)) }
+      **What should happen with the benefits during the appeal?**:
+      % if appeal_benefits_choice == "keep":
+      Keep my benefits the same during my appeal.
+      % else:
+      Accept the change to my benefits during my appeal.
+      % endif
 
   - Edit: appeal_request_phr
     show if: is_eligibility_appeal
@@ -1110,6 +1020,7 @@ review:
       **signature**:
       ${ filler.signature }
 ---
+id: users revisit
 continue button field: users.revisit
 question: |
   Edit users
@@ -1199,15 +1110,15 @@ attachment:
           (ID: ${ filler_member_id })
           % endif
       - "user_birthdate": ${ users[0].birthdate.format("MM/dd/yyyy") }
-      - "appeal_reason_income": ${ appeal_reason_income }
-      - "appeal_reason_immigration": ${ appeal_reason_immigration }
-      - "appeal_reason_family_size": ${ appeal_reason_family_size }
-      - "appeal_reason_other_insurance": ${ appeal_reason_other_insurance }
-      - "appeal_reason_residency": ${ appeal_reason_residency }
-      - "appeal_reason_incarceration": ${ appeal_reason_incarceration }
-      - "appeal_reason_other": ${ appeal_reason_other }
+      - "appeal_reason_income": ${ bool(appeal_reasons_selected.get("income")) }
+      - "appeal_reason_immigration": ${ bool(appeal_reasons_selected.get("immigration")) }
+      - "appeal_reason_family_size": ${ bool(appeal_reasons_selected.get("family_size")) }
+      - "appeal_reason_other_insurance": ${ bool(appeal_reasons_selected.get("other_insurance")) }
+      - "appeal_reason_residency": ${ bool(appeal_reasons_selected.get("residency")) }
+      - "appeal_reason_incarceration": ${ bool(appeal_reasons_selected.get("incarceration")) }
+      - "appeal_reason_other": ${ bool(appeal_reasons_selected.get("other")) }
       - "appeal_reason_other_explanation": |
-          % if appeal_reason_other:
+          % if appeal_reasons_selected.get("other"):
             % if appeal_reason_other_type == "medical_necessity": 
             Medical Necessity
             % else:
@@ -1215,14 +1126,14 @@ attachment:
             % endif
           % endif
       - "appeal_reason_explanation": ${ appeal_reason_explanation }
-      - "appeal_keep_benefits_request": ${ appeal_keep_benefits_request }
-      - "appeal_accept_change": ${ appeal_accept_change }
+      - "appeal_keep_benefits_request": ${ not is_eligibility_appeal and appeal_benefits_choice == "keep" }
+      - "appeal_accept_change": ${ not is_eligibility_appeal and appeal_benefits_choice == "accept" }
       - "appeal_request_phr": ${ appeal_request_phr }
-      - "hearing_in_person": ${ hearing_in_person }
-      - "inperson_location": ${ "My preferred hearing location is " + inperson_location + ", MA" if hearing_in_person and inperson_location != "No location preference" else '' }
-      - "hearing_by_phone": ${ hearing_by_phone }
+      - "hearing_in_person": ${ hearing_type == "in_person" }
+      - "inperson_location": ${ "My preferred hearing location is " + inperson_location + ", MA" if hearing_type == "in_person" and inperson_location != "No location preference" else '' }
+      - "hearing_by_phone": ${ hearing_type == "phone" }
       - "hearing_phone_number": ${ hearing_phone_number }
-      - "hearing_by_video": ${ hearing_by_video }
+      - "hearing_by_video": ${ hearing_type == "video" }
       - "hearing_email": ${ hearing_email }
       - "user_needs_interpreter": ${ user_needs_interpreter }
       - "user_preferred_language": ${ user_preferred_language }
