@@ -79,13 +79,13 @@ code: |
   AL_DEFAULT_STATE = "MA"
 ---
 code: |
-  github_repo_name =  'docassemble-MassHealthFairHearingRequestFo'
+  github_repo_name = "docassemble-MassHealthFairHearingRequestFo"
 ---
 code: |
   interview_short_title = "Request a Fair Hearing to Appeal a MassHealth Decision"
 ---
 code: |
-  al_form_type = "other_form" 
+  al_form_type = "other_form"
 ---
 objects:
   - users: ALPeopleList.using(ask_number=True, target_number=1)
@@ -138,15 +138,18 @@ code: |
   set_progress(24)
   appeal_reason_explanation
   nav.set_section("supporting_documents")
-  if al_person_answering == "filler":
-    exhibit_attachment.exhibits.there_is_another
-    if exhibit_attachment.exhibits.there_is_another:
-        exhibit_attachment.exhibits.gather()
+  if (
+    al_person_answering == "filler"
+    and defined("has_legal_authority")
+    and has_legal_authority
+  ):
+    exhibit_attachment.exhibits.has_additional_documents
+    if exhibit_attachment.exhibits.has_additional_documents:
+      exhibit_attachment.exhibits.gather()
   else:
     exhibit_attachment.exhibits.has_exhibits
     if exhibit_attachment.exhibits.has_exhibits:
-        exhibit_attachment.exhibits.gather()
-  exhibit_attachment.exhibits.there_is_another == False
+      exhibit_attachment.exhibits.gather()
   set_progress(36)
   if is_eligibility_appeal == False:
     appeal_keep_benefits_request
@@ -169,9 +172,9 @@ code: |
     users[0].signature
   else:
     if user_guardian:
-        filler.signature
+      filler.signature
     else:
-        users[0].signature
+      users[0].signature
   signature_date
   nav.set_section("review_mass_health_fair_hearing_request_fo")
   interview_order_mass_health_fair_hearing_request_fo = True
@@ -188,11 +191,11 @@ code: |
   signature_date
   # Store anonymous data for analytics / statistics
   store_variables_snapshot(
-      persistent=True,
-      data={
-          "zip": showifdef("users[0].address.zip"),
-          "reached_interview_end": True,
-      },
+    persistent=True,
+    data={
+      "zip": showifdef("users[0].address.zip"),
+      "reached_interview_end": True,
+    },
   )
   mass_health_fair_hearing_request_fo_download
 ---
@@ -468,7 +471,13 @@ if: |
 question: |
   Do you have any documents to upload in support of ${ person_possessive } appeal?
 subquestion: |
-  You have uploaded ${ x.number_gathered() } document(s) so far as Proof of Legal Authority of ${ users[0] }. You can upload multiple documents. 
+  You have uploaded ${ x.number_gathered() } document(s) so far.
+
+  % if defined("has_legal_authority") and has_legal_authority:
+  One of these documents is the proof of legal authority that lets you act for ${ users[0] }.
+  % endif
+
+  You can upload multiple documents.
   
   % if hasattr(x, 'maximum_size'):
   The total size of all exhibits must be less than ${ humanize.naturalsize(x.maximum_size) }.
@@ -494,9 +503,13 @@ help: |
       % endif 
 ---
 generic object: ALExhibitList
+code: |
+  x.there_are_any = x.has_exhibits
+---
+generic object: ALExhibitList
 id: any exhibits
 if: |
-  al_person_answering == "user"
+  al_person_answering == "user" or not (defined("has_legal_authority") and has_legal_authority)
 question: |
   Do you have any documents to attach to this form? 
 fields:
@@ -528,6 +541,41 @@ fields:
     accept: |
       'image/png, image/jpeg, .doc,.docx,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/pdf,.pdf' 
 ---
+generic object: ALExhibitList
+id: any additional exhibits
+if: |
+  al_person_answering == "filler" and defined("has_legal_authority") and has_legal_authority
+question: |
+  Do you have any other documents to attach to this form?
+fields:
+  - "Do you have any additional documents you want to upload?": x.has_additional_documents
+    datatype: yesnoradio
+  - note: |
+      % if is_eligibility_appeal:
+      **Tip:** If MassHealth says ${ users[0] } is not eligible because they are missing a document (for example, proof of income, incarceration status, or immigration status), you can upload that document here.
+
+      If you upload the missing document and choose **Pre-hearing Resolution**, MassHealth may be able to fix the problem without a hearing.
+
+      % else:
+      <div class="alert alert-info" role="alert">
+        <strong>Tip:</strong> If you do not have these documents ready now, you can still complete and file this form. You can send documents to the hearing office later, as long as they are submitted before your hearing. <strong>Email: BOH-FairHearingsubmissions@MassMail.State.MA.US</strong>
+      </div>
+      % endif
+  - note: |
+      The proof of legal authority you already uploaded will be included automatically.
+      You can upload multiple additional documents.
+    show if: x.has_additional_documents
+  - First additional document title: x[1].title
+    maxlength: 60
+    show if: x.has_additional_documents
+  - Upload the first additional document: x[1].pages
+    show if: x.has_additional_documents
+    datatype: files
+    maximum image size: 1024
+    image upload type: jpeg
+    accept: |
+      'image/png, image/jpeg, .doc,.docx,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/pdf,.pdf'
+---
 id: benefits during appeal choice
 if: |
   is_eligibility_appeal == False
@@ -556,8 +604,8 @@ fields:
 ---
 code: |
   if is_eligibility_appeal == False:
-    appeal_keep_benefits_request = (appeal_benefits_choice == "keep")
-    appeal_accept_change = (appeal_benefits_choice == "accept")
+    appeal_keep_benefits_request = appeal_benefits_choice == "keep"
+    appeal_accept_change = appeal_benefits_choice == "accept"
 ---
 ---
 id: Type of Hearing
@@ -566,7 +614,7 @@ question: |
 subquestion: |
   I want the hearing to be held in one of the following ways:
 fields:
-  - no label: hearing_type
+  - How should the hearing be held?: hearing_type
     datatype: radio
     choices:
       - In person: in_person
@@ -684,10 +732,9 @@ fields:
 
 ---
 code: |
-  hearing_in_person = (hearing_type == "in_person")
-  hearing_by_phone = (hearing_type == "phone")
-  hearing_by_video = (hearing_type == "video")
-
+  hearing_in_person = hearing_type == "in_person"
+  hearing_by_phone = hearing_type == "phone"
+  hearing_by_video = hearing_type == "video"
 ---
 id: interpreter needed
 question: |
@@ -762,7 +809,7 @@ question: |
 subquestion: |
   Is a lawyer or other representative helping with the appeal?
 fields:
-  - "": has_appeal_representative
+  - "Is there an appeal representative?": has_appeal_representative
     datatype: yesnoradio
 
   - note: |
@@ -794,7 +841,7 @@ depends on:
   - has_appeal_representative
 ---
 code: |
-  signature_fields = ['users[0].signature']
+  signature_fields = ["users[0].signature"]
 ---
 id: preview mass_health_fair_hearing_request_fo
 question: |
@@ -903,7 +950,16 @@ review:
 
       ${ appeal_reason_explanation }
 
+  - Edit: exhibit_attachment.exhibits.has_additional_documents
+    if: |
+      al_person_answering == "filler" and defined("has_legal_authority") and has_legal_authority
+    button: |
+      **I uploaded additional documents to support this appeal**:
+      ${ word(yesno(exhibit_attachment.exhibits.has_additional_documents)) }
+
   - Edit: exhibit_attachment.exhibits.has_exhibits
+    if: |
+      al_person_answering == "user" or not (defined("has_legal_authority") and has_legal_authority)
     button: |
       **I uploaded documents to support my appeal**:
       ${ word(yesno(exhibit_attachment.exhibits.has_exhibits)) }
