@@ -1,3 +1,6 @@
+translations:
+  - mass_health_fair_hearing_request_fo_es.xlsx
+---
 include:
   - docassemble.AssemblyLine:assembly_line.yml
   - docassemble.ALMassachusetts:al_massachusetts.yml
@@ -9,6 +12,7 @@ metadata:
     MassHealth Fair Hearing Request Form to appeal a MassHealth Decision
   short title: >-
     MassHealth Appeal
+  default language: en
   description: |-
     If you disagree with a decision made by MassHealth about your coverage, benefits, or eligibility, this interview can help you request a Fair Hearing.
 
@@ -65,12 +69,16 @@ metadata:
   generated_on: "2026-01-21"
   languages:
     - en
+    - es
   jurisdiction: NAM-US-US+MA
   review_date: 2026-01-21
   form_titles:
     - Mass Health Fair Hearing Request Form
   form_numbers: []
   update_notes: |
+---
+code: |
+  al_interview_languages = ["en", "es"]
 ---
 code: |
   # This controls the default country and list of states in address field questions
@@ -104,6 +112,16 @@ sections:
   - hearing_details: Hearing details
   - additional_information: Additional information
   - review_mass_health_fair_hearing_request_fo: Review your answers
+---
+language: es
+sections:
+  - getting_started: Para empezar
+  - personal_information: Informacion personal
+  - about_the_appeal: Sobre la apelacion
+  - supporting_documents: Documentos de apoyo
+  - hearing_details: Detalles de la audiencia
+  - additional_information: Informacion adicional
+  - review_mass_health_fair_hearing_request_fo: Revise sus respuestas
 ---
 #################### Interview order #####################
 comment: |
@@ -203,6 +221,8 @@ id: Mass_Health_Fair_Hearing_Request_Form
 continue button field: mass_health_fair_hearing_request_fo_intro
 question: |
   Ask for a MassHealth fair hearing
+pre: |
+  ${ get_language_list(lang_codes=al_interview_languages, current=al_user_language) }
 subquestion: |
   This interview helps you ask for a MassHealth fair hearing.
 
