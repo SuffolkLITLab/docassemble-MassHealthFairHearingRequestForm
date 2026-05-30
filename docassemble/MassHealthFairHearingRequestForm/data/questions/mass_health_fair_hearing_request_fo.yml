@@ -475,7 +475,7 @@ id: another exhibit
 if: |
   al_person_answering == "filler"
 question: |
-  Do you want to upload more documents for ${ possessify(str(users[0])) } appeal?
+  Do you want to upload more documents for ${ users[0] }'s appeal?
 subquestion: |
   You have uploaded ${ x.number_gathered() } document(s) so far.
 
@@ -860,22 +860,16 @@ review:
       ${ appeal_reason_explanation }
 
   - Edit: exhibit_attachment.exhibits.has_additional_documents
-    if: |
-      al_person_answering == "filler" and defined("has_legal_authority") and has_legal_authority
     button: |
       **I uploaded additional documents to support this appeal**:
       ${ word(yesno(exhibit_attachment.exhibits.has_additional_documents)) }
 
   - Edit: exhibit_attachment.exhibits.has_exhibits
-    if: |
-      al_person_answering == "user" or not (defined("has_legal_authority") and has_legal_authority)
     button: |
       **I uploaded documents to support my appeal**:
       ${ word(yesno(exhibit_attachment.exhibits.has_exhibits)) }
 
   - Edit: appeal_benefits_choice
-    if: |
-      is_eligibility_appeal == False
     button: |
       **What should happen with the benefits during the appeal?**:
       % if appeal_benefits_choice == "keep":
